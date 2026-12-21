@@ -4,7 +4,7 @@ import os
 import requests
 from bs4 import BeautifulSoup
 
-URL = "https://www.afcalgary.ca/exams/tcf/registration-process/"
+URL = "https://www.afcalgary.ca/exams/tcf/tcf-registrations-open-1612-turtle/"
 STATE_FILE = "state.json"
 NTFY_TOPIC = os.environ["NTFY_TOPIC"]
 
