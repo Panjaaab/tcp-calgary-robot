@@ -1,4 +1,30 @@
 {
-  "hash": "e59afceb72e6015c2441f2e35d8146f67beb975277aab0907281dd264fef3ac8",
-  "links": []
+  "Calgary": {
+    "hash": "cc0133e7c4682cfc1f2e3a9abb7c8e4401fe7b20f7d87291bf5dfbdb89e458ec",
+    "links": [
+      "Online TEF or TCF Preparation -> /exams/prepmyfuture/",
+      "TCF Canada -> /exams/tcf/"
+    ]
+  },
+  "Edmonton": {
+    "hash": "e11b50b035e7b4c53e1e53e082e404551cbb03128b02d469a0a92633c9688d66",
+    "links": [
+      "Get\n\t\t\t\tready with\u00a0Prep\n\t\t\t\tmy Future!\n\t\t\t\t- $80\n\t\t\t\tClick here for more information about\u00a0Prep my TCF! -> https://www.afedmonton.com/en/exams/online-prep-tef-tcf/",
+      "Learn\n\t\t\t\tmore here. -> https://www.france-education-international.fr/en/test/tcf-canada?langue=en",
+      "Learn\n\t\t\t\tmore here. -> https://www.france-education-international.fr/en/test/tcf-quebec?langue=en",
+      "Learn more here. -> https://www.france-education-international.fr/en/test/tcf-irn?langue=en",
+      "Online Preparation for TEF / TCF -> /en/exams/online-prep-tef-tcf/",
+      "Practice\n\t\t\t\t\tthe Listening part -> https://savoirs.rfi.fr/fr/apprendre-enseigner/langue-francaise/tcf-test-de-connaissance-du-fran%C3%A7ais",
+      "Prep\n\t\t\t\t\tmy TCF online +\n\t\t\t\t\t2h of in-person private class - $235 -> https://www.afedmonton.com/products/af-prep-my-tcf-online-2h-of-in-private-classes/",
+      "PrepMyFuture -> https://prepmyfuture.com/en/tcf",
+      "Registration Dates -> /en/exams/tcf/?s8-datatable1_order=exam_registration_start_datetime_asc",
+      "Show More -> /en/exams/tcf/?s8-datatable1_start=15&s8-datatable1_rows=60",
+      "TCF -> /en/exams/tcf/",
+      "TEF\n\t\t\t\t\t& TCF Preparation Workshops -> https://www.afedmonton.com/af/course-selector/?age_group_id=3&order_by=product_title&type_id=24&session_id=103#course-tcf-preparation-workshops-in-person",
+      "check them out here. -> https://apprendre.tv5monde.com/en/tcf",
+      "click\n\t\t\t\there. -> https://www.france-education-international.fr/en/test/tcf-tout-public",
+      "tcf@afedmonton.ca -> mailto:tcf@afedmonton.ca?subject=TCF%20exam",
+      "what to expect when you arrive -> https://www.france-education-international.fr/article/deroulement-passation-tcf"
+    ]
+  }
 }
