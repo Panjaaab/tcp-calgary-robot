@@ -4,7 +4,10 @@ import os
 import requests
 from bs4 import BeautifulSoup
 
-URL = "https://www.afcalgary.ca/exams/tcf/tcf-registrations-open-1612-turtle/"
+SITES = {
+    "Calgary": "https://www.afcalgary.ca/exams/tcf/tcf-registrations-open-1612-turtle/",
+    "Edmonton": "https://www.afedmonton.com/en/exams/tcf/",
+}
 STATE_FILE = "state.json"
 NTFY_TOPIC = os.environ["NTFY_TOPIC"]
 
@@ -13,8 +16,8 @@ HEADERS = {
 }
 
 
-def get_page_snapshot():
-    resp = requests.get(URL, headers=HEADERS, timeout=20)
+def get_page_snapshot(url):
+    resp = requests.get(url, headers=HEADERS, timeout=20)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
 
@@ -25,7 +28,10 @@ def get_page_snapshot():
         {
             f"{a.get_text(strip=True)} -> {a['href']}"
             for a in main.find_all("a", href=True)
-            if "afcalgary.ca" in a["href"] or "registration" in a.get_text(strip=True).lower()
+            if any(
+                k in a["href"].lower() or k in a.get_text(strip=True).lower()
+                for k in ("afcalgary.ca", "afedmonton.com", "registration", "register", "tcf")
+            )
         }
     )
 
@@ -34,7 +40,7 @@ def get_page_snapshot():
     return snapshot_hash, links
 
 
-def send_alert(title, message, priority="urgent"):
+def send_alert(title, message, click_url, priority="urgent"):
     requests.post(
         f"https://ntfy.sh/{NTFY_TOPIC}",
         data=message.encode("utf-8"),
@@ -42,42 +48,60 @@ def send_alert(title, message, priority="urgent"):
             "Title": title,
             "Priority": priority,
             "Tags": "rotating_light,calendar",
-            "Click": URL,
+            "Click": click_url,
         },
         timeout=15,
     )
 
 
 def main():
-    current_hash, current_links = get_page_snapshot()
+    state = {}
+    if os.path.exists(STATE_FILE):
+        with open(STATE_FILE, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+            # Upgrade old single-site state.json automatically
+            state = {"Calgary": loaded} if "hash" in loaded else loaded
 
-    if not os.path.exists(STATE_FILE):
+    state_changed = False
+
+    for city, url in SITES.items():
+        try:
+            current_hash, current_links = get_page_snapshot(url)
+        except Exception as e:
+            print(f"[{city}] Error fetching page: {e}")
+            continue
+
+        if city not in state:
+            state[city] = {"hash": current_hash, "links": current_links}
+            state_changed = True
+            send_alert(
+                f"TCF {city} Monitor Active",
+                f"Now watching Alliance Française {city} every 5 minutes.",
+                click_url=url,
+                priority="default",
+            )
+            print(f"[{city}] Baseline initialized.")
+        elif current_hash != state[city].get("hash"):
+            new_links = sorted(set(current_links) - set(state[city].get("links", [])))
+            detail = (
+                "New links detected:\n" + "\n".join(new_links)
+                if new_links
+                else "Page content changed (a session status or date may have updated)."
+            )
+            send_alert(
+                f"TCF {city} Spot Update!",
+                f"{detail}\n\nOpen now: {url}",
+                click_url=url,
+            )
+            state[city] = {"hash": current_hash, "links": current_links}
+            state_changed = True
+            print(f"[{city}] Change detected and alert sent.")
+        else:
+            print(f"[{city}] No change.")
+
+    if state_changed:
         with open(STATE_FILE, "w", encoding="utf-8") as f:
-            json.dump({"hash": current_hash, "links": current_links}, f, indent=2)
-        send_alert(
-            "TCF Cloud Monitor Active",
-            f"Baseline saved ({len(current_links)} links tracked). Checking every 5 minutes.",
-            priority="default",
-        )
-        print("Baseline initialized.")
-        return
-
-    with open(STATE_FILE, "r", encoding="utf-8") as f:
-        old_state = json.load(f)
-
-    if current_hash != old_state.get("hash"):
-        new_links = sorted(set(current_links) - set(old_state.get("links", [])))
-        detail = (
-            "New links detected:\n" + "\n".join(new_links)
-            if new_links
-            else "Page content changed (a session status or date may have updated)."
-        )
-        send_alert("TCF Calgary Spot Update!", f"{detail}\n\nOpen now: {URL}")
-        with open(STATE_FILE, "w", encoding="utf-8") as f:
-            json.dump({"hash": current_hash, "links": current_links}, f, indent=2)
-        print("Change detected and alert sent.")
-    else:
-        print("No change.")
+            json.dump(state, f, indent=2)
 
 
 if __name__ == "__main__":
